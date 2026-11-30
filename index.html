@@ -171,7 +171,7 @@ a{color:var(--fjord-d)}details>summary{min-height:44px;display:flex;align-items:
  .accs{grid-template-columns:1fr 1fr 1fr}
 }
 
-.sheet .meta{flex-wrap:nowrap;align-items:flex-start}.sheet .meta svg{margin-top:3px}.legal h1{font-size:22px}.legal h2{font-size:18px}.legal{overflow-wrap:anywhere}
+.sheet .meta{flex-wrap:nowrap;align-items:flex-start}.sheet .meta svg{margin-top:3px}.lmapbox{height:320px}.lmapbox .leaflet-container{font:inherit;background:var(--land)}.lpin{transform:translate(-50%,-50%);display:inline-block;background:var(--fjord);color:var(--on);border:2px solid var(--card);border-radius:12px;padding:2px 9px;font:700 12px/1.4 var(--font);white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:pointer}.lpin.sel{background:var(--ink);color:var(--bg);transform:translate(-50%,-50%) scale(1.15)}.lhome{transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:var(--honey);border:3px solid var(--ink);box-shadow:0 0 0 4px rgba(242,184,75,.35)}:root[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}.legal h1{font-size:22px}.legal h2{font-size:18px}.legal{overflow-wrap:anywhere}
 </style>
 <script src="config.js"></script>
 </head><body>
@@ -340,7 +340,36 @@ function mapInner(){
 function mapClamp(){var m=S.map;m.k=Math.max(1,Math.min(6,m.k));m.x=Math.max(400-400*m.k,Math.min(0,m.x));m.y=Math.max(300-300*m.k,Math.min(0,m.y))}
 function mapRedraw(){var s=document.getElementById("mapsvg");if(s)s.innerHTML=mapInner()}
 function zoomAt(cx,cy,f){var m=S.map,k2=Math.max(1,Math.min(6,m.k*f)),r=k2/m.k;m.x=cx-(cx-m.x)*r;m.y=cy-(cy-m.y)*r;m.k=k2;mapClamp();mapRedraw()}
-function mapBox(){
+var LMAP={ok:false,dead:false,map:null,el:null,layer:null,key:"",err:0,loaded:0,loading:0,gc:0};
+function lmapLoad(){if(LMAP.loading)return;LMAP.loading=1;if(window.L&&window.L.map){LMAP.ok=true;return}
+ var c=document.createElement("link");c.rel="stylesheet";c.href="leaflet.css";document.head.appendChild(c);
+ var srcs=["leaflet.js","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"],i=0;
+ (function nx(){if(i>=srcs.length)return;var s=document.createElement("script");s.src=srcs[i++];s.onload=function(){if(window.L&&window.L.map){LMAP.ok=true;render()}else nx()};s.onerror=function(){s.remove();nx()};document.head.appendChild(s)})()}
+function geocodeLoc(Lc,cb){if(!Lc||!Lc.ort)return;var q=[Lc.ort,Lc.kreis,Lc.region,"Deutschland"].filter(Boolean).join(", ");
+ fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=de&q="+encodeURIComponent(q),{headers:{"Accept":"application/json"}}).then(function(r){return r.ok?r.json():[]}).then(function(a){if(a&&a[0]&&S.loc===Lc){Lc.lat=+(+a[0].lat).toFixed(4);Lc.lng=+(+a[0].lon).toFixed(4);save();cb&&cb()}}).catch(function(){})}
+function jobLL(j,Lc){var a=j.ang*Math.PI/180,dn=Math.sin(a)*j.km,de=Math.cos(a)*j.km;return[Lc.lat-dn/111.32,Lc.lng+de/(111.32*Math.cos(Lc.lat*Math.PI/180))]}
+function lmapReady(){return!!(window.L&&window.L.map&&LMAP.ok&&!LMAP.dead&&S.loc&&S.loc.lat)}
+function lmapMount(){var slot=document.getElementById("mapslot");if(!slot||!lmapReady())return;var Lf=window.L,Lc=S.loc;
+ if(!LMAP.el){LMAP.el=document.createElement("div");LMAP.el.style.cssText="position:absolute;inset:0"}
+ if(LMAP.el.parentNode!==slot)slot.insertBefore(LMAP.el,slot.firstChild);
+ if(!LMAP.map){LMAP.map=Lf.map(LMAP.el,{zoomControl:true,attributionControl:true,tap:true});LMAP.map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+  var t=Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(LMAP.map);
+  t.on("tileload",function(){LMAP.loaded++});t.on("tileerror",function(){LMAP.err++;if(LMAP.err>=2&&!LMAP.loaded&&!LMAP.dead){LMAP.dead=true;render()}});setTimeout(function(){if(!LMAP.loaded&&LMAP.err&&!LMAP.dead){LMAP.dead=true;render()}},8000);
+  LMAP.layer=Lf.layerGroup().addTo(LMAP.map)}
+ var key=Lc.lat+","+Lc.lng+","+S.rad;if(LMAP.key!==key){LMAP.key=key;LMAP.map.setView([Lc.lat,Lc.lng],S.rad<=5?13:S.rad<=10?12:S.rad<=25?11:10)}
+ var vis=visibleJobs().filter(function(j){return(S.cat==="Alle"||j.cat===S.cat)&&fOk(j)&&qOk(j)});
+ if(!LMAP.base||LMAP.baseKey!==key){if(LMAP.base)LMAP.layer.removeLayer(LMAP.base);if(LMAP.mk)Object.keys(LMAP.mk).forEach(function(id){LMAP.layer.removeLayer(LMAP.mk[id].m)});LMAP.baseKey=key;LMAP.base=Lf.layerGroup([Lf.circle([Lc.lat,Lc.lng],{radius:S.rad*1000,color:"#2A6F7F",weight:1.5,dashArray:"6 6",fillOpacity:.05,interactive:false}),Lf.marker([Lc.lat,Lc.lng],{icon:Lf.divIcon({className:"",html:'<div class="lhome"></div>',iconSize:null}),interactive:false,keyboard:false})]).addTo(LMAP.layer);LMAP.mk={}}
+ LMAP.mk=LMAP.mk||{};var seen={};
+ vis.forEach(function(j){var lk=lockOf(j),sel=S.selJob===j.id,lbl=lk?"•••":Math.round(j.price)+" €",sg=lbl+"|"+sel+"|"+j.km+"|"+j.ang,old=LMAP.mk[j.id];seen[j.id]=1;
+  if(old&&old.sg===sg)return;if(old)LMAP.layer.removeLayer(old.m);
+  var m=Lf.marker(jobLL(j,Lc),{icon:Lf.divIcon({className:"",html:'<div class="lpin'+(sel?' sel':'')+'">'+lbl+'</div>',iconSize:null}),title:j.title+", "+Math.round(j.price)+" Euro",zIndexOffset:sel?1000:0,riseOnHover:true}).addTo(LMAP.layer);
+  m.on("click",function(){pinTap(j.id)});LMAP.mk[j.id]={m:m,sg:sg}});
+ Object.keys(LMAP.mk).forEach(function(id){if(!seen[id]){LMAP.layer.removeLayer(LMAP.mk[id].m);delete LMAP.mk[id]}});
+ setTimeout(function(){if(LMAP.map)LMAP.map.invalidateSize()},30)}
+function mapBox(){if(lmapReady())return'<div class="mapbox lmapbox" id="mapslot"><div class="maphint" style="z-index:500">Orte der Aufträge nur ungefähr</div></div>';
+ if(S.loc&&!S.loc.lat&&!LMAP.gc&&navigator.onLine!==false){LMAP.gc=1;geocodeLoc(S.loc,function(){render()})}
+ return svgMapBox()}
+function svgMapBox(){
  return'<div class="mapbox" id="mapbox"><svg id="mapsvg" viewBox="0 0 400 300" role="group" aria-label="Karte mit Aufträgen im Umkreis von '+S.rad+' km. Mit zwei Fingern zoomen, mit einem Finger verschieben.">'+mapInner()+'</svg>'+
  '<div class="mapctl"><button data-zoom="in" aria-label="Vergrößern">'+ico("plus")+'</button><button data-zoom="out" aria-label="Verkleinern">'+ico("minus")+'</button><button data-zoom="reset" aria-label="Auf meinen Wohnort zurücksetzen">'+ico("locate")+'</button></div><div class="maphint">Zoomen und ziehen · Orte nur ungefähr</div></div>'}
 function pinCard(){
@@ -510,7 +539,7 @@ function locSave(){
  var f=S.lf,ort=f.ort.trim();if(!ort){toast("Bitte trag deinen Wohnort ein.");return}
  var g=findOrt(ort),region=f.region.trim(),kreis=f.kreis.trim();
  if(g){ort=g.ort;if(!region)region=g.region;if(!kreis)kreis=g.kreis}
- S.loc={region:region,kreis:kreis,ort:ort};S.f.where="";S.map={k:1,x:0,y:0};save();sheet("");render();if(CLOUD&&S.P)cloudSaveProfile().then(function(){return cloudRefresh()});toast("Wohnort gespeichert: "+ort)}
+ S.loc={region:region,kreis:kreis,ort:ort};if(f.lat&&String(f.ort||"").trim().toLowerCase()===ort.toLowerCase()){S.loc.lat=f.lat;S.loc.lng=f.lng}else{LMAP.gc=1;geocodeLoc(S.loc,function(){render()})}S.f.where="";S.map={k:1,x:0,y:0};save();sheet("");render();if(CLOUD&&S.P)cloudSaveProfile().then(function(){return cloudRefresh()});toast("Wohnort gespeichert: "+ort)}
 
 /* ---------- Nachrichten, Detail, Verifizierung ---------- */
 function viewMsg(){var ts=S.jobs.filter(function(j){return j.st!=="open"&&S.hid.indexOf(j.id)<0&&!chatGone(j)});if(S.chat&&J(S.chat)&&chatGone(J(S.chat))){purgeChats();S.chat=null}if(S.chat&&S.unr)delete S.unr[S.chat];if(S.chat&&(!WIDE()||!ts.length))return chatView();if(ts.length){var lh='<h1>Nachrichten</h1><p class="sub">Tippe auf einen Auftrag, um zu schreiben.</p>'+ts.map(function(j){return'<article class="card"><button class="lnk" data-chat="'+j.id+'"><b>'+esc(j.title)+'</b>'+((S.unr||{})[j.id]?' <span class="tag p">'+S.unr[j.id]+' neu</span>':'')+'<div class="meta">'+(j.own?"Chat mit "+HN(j):"Chat mit "+PN(j))+'</div>'+((S.msgs[j.id]&&S.msgs[j.id].length)?'<div class="note" style="margin:2px 0 0">'+esc(S.msgs[j.id][S.msgs[j.id].length-1].t.slice(0,70))+'</div>':'')+'</button></article>'}).join("")+adCard(3);return WIDE()?'<div class="cols chat2"><div class="colL">'+lh+'</div><div class="colR">'+(S.chat&&J(S.chat)?chatView():'<div class="empty" style="margin-top:56px">Wähle links einen Chat aus.</div>')+'</div></div>':lh}return'<h1>Nachrichten</h1><p class="sub">Hier chattest du mit Helfern und Auftraggebern.</p><div class="empty">Noch keine Nachrichten. Sobald du einen Auftrag übernimmst oder jemand deinen annimmt, startet hier der Chat. Telefonnummern bleiben bis zum Abschluss verborgen.<div style="height:12px"></div><button class="btn" data-tab="jobs">Aufträge ansehen</button></div>'+adCard(3)}
@@ -543,7 +572,7 @@ document.addEventListener("change",function(e){var t=e.target,f=t.files&&t.files
 function geoFill(auto){if(!navigator.geolocation){if(!auto)toast("Standort ist auf diesem Gerät nicht verfügbar.");return}S.geoBusy=true;S.geoMsg="";locSheet(S.lfFirst);
  navigator.geolocation.getCurrentPosition(function(p){var la=p.coords.latitude.toFixed(4),lo=p.coords.longitude.toFixed(4);
   fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&accept-language=de&lat="+la+"&lon="+lo,{headers:{"Accept":"application/json"}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var a=j&&j.address||{},ort=a.city||a.town||a.village||a.municipality||"";if(!ort)throw 0;
-   S.lf={region:a.state||"",kreis:a.county||(a.city?a.city:""),ort:ort};S.geoBusy=false;S.geoMsg="Automatisch erkannt. Bitte prüfen und dann speichern.";if(!document.getElementById("sheet").hidden&&document.getElementById("lf-ort"))locSheet(S.lfFirst)}).catch(geoFail)},geoFail,{timeout:12000,maximumAge:600000})}
+   S.lf={region:a.state||"",kreis:a.county||(a.city?a.city:""),ort:ort,lat:+(+(j.lat||p.coords.latitude)).toFixed(4),lng:+(+(j.lon||p.coords.longitude)).toFixed(4)};S.geoBusy=false;S.geoMsg="Automatisch erkannt. Bitte prüfen und dann speichern.";if(!document.getElementById("sheet").hidden&&document.getElementById("lf-ort"))locSheet(S.lfFirst)}).catch(geoFail)},geoFail,{timeout:12000,maximumAge:600000})}
 function geoFail(){S.geoBusy=false;S.geoMsg="Dein Standort konnte nicht ermittelt werden. Bitte wähle deinen Wohnort aus.";if(!document.getElementById("sheet").hidden&&document.getElementById("lf-ort"))locSheet(S.lfFirst)}
 function permSheet(){var p=S.pm;function row(k,t,d){return'<div class="card"><b>'+t+'</b><p class="note">'+d+'</p><div class="seg"><button data-pm="'+k+':1" aria-pressed="'+(p[k]===true)+'">Erlauben</button><button data-pm="'+k+':0" aria-pressed="'+(p[k]===false)+'">Nicht jetzt</button></div></div>'}sheet('<h2 style="margin-top:0">Berechtigungen</h2><p class="note">Du kannst das jederzeit in deinem Profil ändern.</p>'+row("loc","Standort","Damit sehen wir, wo in deiner Nähe Aufträge gebraucht werden.")+row("notif","Mitteilungen","Wir sagen dir Bescheid bei neuen Aufträgen in deiner Nähe, bei Nachrichten und Zusagen.")+row("cam","Kamera","Für deinen Ausweis, das Selfie, dein Profilbild und Fotos von Aufträgen.")+'<button class="btn" data-pmgo="1">Weiter</button>')}
 var AVC=["#2f7d5b","#3a6ea5","#b5651d","#8a4f9e","#b83a3a","#4a5560"],AVN=["Blatt","Sonne","Pfote","Haus","Herz","Stern","Baum","Blitz"],
@@ -588,7 +617,7 @@ function render(){
  var w=document.getElementById("what");if(w){w.addEventListener("input",function(){S.sel=w.value;document.getElementById("sug").innerHTML=sugList(w.value);noteNew()});noteNew()}
  ["where","dt","tm","ds"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("input",function(){S.f[id]=el.value})});var p=document.getElementById("pr");if(p)p.addEventListener("input",function(){S.f.pr=p.value;var v=parseFloat(p.value);document.getElementById("fee").textContent=v>0?(CLOUD?"Der Helfer erhält "+eur(v)+". Ihr bezahlt direkt untereinander.":"Der Helfer erhält "+eur(v*(1-myRate()/100))+" (Provision "+eur(v*myRate()/100)+")."):"Der Helfer erhält nach Abzug der Provision etwas weniger als dein Preis.";priceHint()});
  var po=document.getElementById("post");if(po)po.addEventListener("click",post);if(p&&S.f.pr)p.dispatchEvent(new Event("input"));
- var tn=document.getElementById("adl");if(tn)tn.addEventListener("change",function(){S.adl=tn.checked;noteNew()})}
+ var tn=document.getElementById("adl");if(tn)tn.addEventListener("change",function(){S.adl=tn.checked;noteNew()});lmapMount()}
 function noteNew(){var n=document.getElementById("newnote");if(!n)return;var r=teenCheck(S.sel),c=document.getElementById("adl");
   if(c){c.disabled=!!(r&&!r.ok);if(r&&!r.ok)c.checked=true}
   n.textContent=!r?"":r.ok?(S.adl?"Du hast den Auftrag für Erwachsene reserviert.":"Automatische Einschätzung: Für Jugendliche ab "+r.min+" Jahren geeignet. Du kannst das unten ausschließen."):"Automatische Einschätzung: Nicht für Jugendliche freigegeben, weil "+r.why+".";priceHint()}
@@ -1032,7 +1061,7 @@ function act(p,ok){return p.then(function(d){sheet("");return cloudRefresh().the
 function alertN(t){addNote(t);toast(t);try{if(document.hidden&&S.P&&S.P.perm&&S.P.perm.notif&&window.Notification&&Notification.permission==="granted")notify("Vicino",t)}catch(e){}}
 
 /* ---------- Laden und Anmelden ---------- */
-function sbLoad(){return new Promise(function(res,rej){if(window.supabase&&window.supabase.createClient)return res();var srcs=["vendor/supabase.js"].concat(CFG.supabaseLib?[CFG.supabaseLib]:[]).concat(["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"]),i=0;
+function sbLoad(){return new Promise(function(res,rej){if(window.supabase&&window.supabase.createClient)return res();var srcs=["supabase.js"].concat(CFG.supabaseLib?[CFG.supabaseLib]:[]).concat(["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"]),i=0;
  (function nx(){if(window.supabase&&window.supabase.createClient)return res();if(i>=srcs.length)return rej(new Error("Failed to fetch"));var s=document.createElement("script");s.src=srcs[i++];s.onload=function(){if(window.supabase&&window.supabase.createClient)res();else nx()};s.onerror=function(){s.remove();nx()};document.head.appendChild(s)})()})}
 function cloudBoot(){CL.err=false;render();sbLoad().then(function(){if(!SB)SB=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:"vicino-auth"}});return SB.auth.getSession()}).then(function(r){var s=r&&r.data&&r.data.session;if(!s||!s.user){cloudSignedOut();return}return cloudStart(s.user)}).catch(function(){if(S.P&&S.P.uid){CL.ready=true;render();toast("Offline: Du siehst gespeicherte Daten.");setTimeout(cloudBoot,20000)}else{CL.err=true;CL.ready=false;render()}})}
 function cloudSignedOut(){S.P=null;CL.uid=null;CL.ready=true;S.jobs=[];render();cloudAuthSheet(1)}
@@ -1205,6 +1234,7 @@ document.addEventListener("change",function(e){var t=e.target;if(t.id!=="bak-f"|
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(){SWOK=true;if(S.P)render()}).catch(function(){})})}
 try{var CAP=window.Capacitor,CAPP=CAP&&CAP.Plugins&&CAP.Plugins.App;if(CAPP)CAPP.addListener("backButton",function(){var sh=document.getElementById("sheet"),co=document.getElementById("coach");if(co){coachEnd();return}if(sh&&!sh.hidden){sheet("");return}if(S.tab==="msg"&&S.chat){S.chat=null;render();return}if(S.tab!=="jobs"){S.tab="jobs";render();window.scrollTo(0,0);return}CAPP.exitApp()})}catch(e){}
 if(S.P)persistStore();
+try{if(navigator.onLine!==false)lmapLoad();window.addEventListener("online",function(){LMAP.dead=false;LMAP.err=0;lmapLoad();render()})}catch(e){}
 if(CLOUD){cloudBoot()}else{render();
 if(!S.P)entry();else if(!S.bank)bankSheet(true);else if(!S.loc){S.lf={region:"",kreis:"",ort:""};locSheet(true)}}
 })();

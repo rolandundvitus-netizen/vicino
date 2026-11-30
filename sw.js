@@ -1,8 +1,8 @@
 /* Vicino Service Worker: macht die App offline nutzbar */
-const CACHE = "vicino-v4";
+const CACHE = "vicino-v5";
 const ASSETS = ["./", "index.html", "config.js", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "apple-touch-icon-152.png", "apple-touch-icon-167.png",
-  "impressum.html", "datenschutz.html", "nutzungsbedingungen.html", "konto-loeschen.html"];
+  "impressum.html", "datenschutz.html", "nutzungsbedingungen.html", "konto-loeschen.html", "leaflet.js", "leaflet.css"];
 const LIB = "cdn.jsdelivr.net";
 
 self.addEventListener("install", e => {
