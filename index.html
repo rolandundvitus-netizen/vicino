@@ -228,25 +228,25 @@ var ADS=[
 ];
 /* id, Titel, Kategorie, Preis, km, Winkel, Modus, Jugend ok, Alter in Min. */
 var JT=[
- [1,"Rasen mähen, ca. 150 m²","Rasenmähen",35,0.8,200,"instant",0,99],
+ [1,"Rasen mähen, ca. 150 m²","Rasenmähen",35,0.6,200,"instant",0,99],
  [2,"Wocheneinkauf erledigen","Einkaufen",18,0.5,20,"instant",1,99],
- [3,"Hund ausführen, 3 mal pro Woche","Haustier",45,1.2,80,"apply",1,99],
- [4,"Garten winterfest machen","Gartenarbeit",120,1.9,300,"apply",0,99],
- [5,"Umzugshilfe, 3. Stock","Umzug",90,2.1,140,"instant",0,99],
- [6,"Laub zusammenrechen","Gartenarbeit",30,4.5,250,"instant",2,10],
- [7,"Einkauf für Seniorin","Einkaufen",12,6.2,330,"instant",1,99],
- [8,"Katze füttern, eine Woche","Haustier",40,8.9,60,"apply",1,99],
- [9,"Wohnung streichen, 2 Zimmer","Handwerk",180,9.5,100,"apply",0,99],
- [10,"Möbel aufbauen","Umzug",45,12,170,"instant",0,20],
- [11,"Hecke schneiden","Gartenarbeit",65,17,110,"apply",0,99],
- [12,"Rasenmähen, großer Garten","Rasenmähen",55,23,280,"instant",0,99],
- [13,"Umzugskartons packen","Umzug",80,31,40,"apply",0,99],
- [14,"Hund zum Tierarzt begleiten","Haustier",25,38,200,"instant",1,99],
- [15,"Schnee räumen, Einfahrt","Gartenarbeit",35,46,320,"instant",0,99],
- [16,"Fahrradreifen aufpumpen und putzen","Handwerk",15,3.1,15,"instant",2,99]
+ [3,"Hund ausführen, 3 mal pro Woche","Haustier",45,0.8,80,"apply",1,99],
+ [4,"Garten winterfest machen","Gartenarbeit",120,1.0,300,"apply",0,99],
+ [5,"Umzugshilfe, 3. Stock","Umzug",90,1.1,140,"instant",0,99],
+ [6,"Laub zusammenrechen","Gartenarbeit",30,1.5,250,"instant",2,10],
+ [7,"Einkauf für Seniorin","Einkaufen",12,1.8,330,"instant",1,99],
+ [8,"Katze füttern, eine Woche","Haustier",40,2.2,60,"apply",1,99],
+ [9,"Wohnung streichen, 2 Zimmer","Handwerk",180,2.3,100,"apply",0,99],
+ [10,"Möbel aufbauen","Umzug",45,2.5,170,"instant",0,20],
+ [11,"Hecke schneiden","Gartenarbeit",65,3.0,110,"apply",0,99],
+ [12,"Rasenmähen, großer Garten","Rasenmähen",55,3.5,280,"instant",0,99],
+ [13,"Umzugskartons packen","Umzug",80,4.0,40,"apply",0,99],
+ [14,"Hund zum Tierarzt begleiten","Haustier",25,4.5,200,"instant",1,99],
+ [15,"Schnee räumen, Einfahrt","Gartenarbeit",35,4.9,320,"instant",0,99],
+ [16,"Fahrradreifen aufpumpen und putzen","Handwerk",15,1.3,15,"instant",2,99]
 ];
 var CFG=window.VICINO_CONFIG||{},CLOUD=!!(CFG.supabaseUrl&&CFG.supabaseKey);var KEY=CLOUD?"vicino-cloud-v1":"vicino-v1";
-var S={msgs:{},ver:false,vs:0,fav:[],size:17,th:"auto",chat:null,stars:5,heart:false,rid:0,f:{where:"",when:"",pr:""},tab:"jobs",cat:"Alle",plan:"free",sub:null,pay:"Apple Pay",buy:"pro",mine:"taken",points:0,took:0,posted:0,mode:"instant",sel:"",teen:false,loc:null,lf:{region:"",kreis:"",ort:""},lfFirst:false,rad:25,adk:0,nid:100,
+var S={msgs:{},ver:false,vs:0,fav:[],size:17,th:"auto",chat:null,stars:5,heart:false,rid:0,f:{where:"",when:"",pr:""},tab:"jobs",cat:"Alle",plan:"free",sub:null,pay:"Apple Pay",buy:"pro",mine:"taken",points:0,took:0,posted:0,mode:"instant",sel:"",teen:false,loc:null,lf:{region:"",kreis:"",ort:""},lfFirst:false,rad:5,adk:0,nid:100,
  P:null,hid:[],fl:{id:0,why:"",blk:false},adl:false,flt:{pr:"all",mode:"all",can:"0",sort:"km",open:false},ob:{step:1,name:"",d:"",m:"",y:"",mail:"",ok:false,sent:false,err:"",idt:"Personalausweis",idok:false,consent:false},selJob:null,map:{k:1,x:0,y:0},
  jobs:JT.map(function(t){return{id:t[0],title:t[1],cat:t[2],price:t[3],km:t[4],ang:t[5],mode:t[6],teen:!!t[7],minAge:t[7]===2?16:14,age:t[8],st:"open"}})};
 S.bank=null;S.bal={ag:50000,es:0,hf:6097,pl:603};S.ledger=[];S.hl=[];
@@ -256,17 +256,17 @@ if(CLOUD){S.jobs=[];S.wallet={inn:[],out:[]};S.feed=[]}
 function ibanOk(s){s=s.replace(/\s+/g,"").toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s))return false;if(s.slice(0,2)==="DE"&&s.length!==22)return false;var r=s.slice(4)+s.slice(0,4),n="",i,c;for(i=0;i<r.length;i++){c=r.charCodeAt(i);n+=c>=65?String(c-55):r.charAt(i)}var rem=0;for(i=0;i<n.length;i++)rem=(rem*10+(n.charCodeAt(i)-48))%97;return rem===1}
 function ibanFmt(s){return s.replace(/\s+/g,"").toUpperCase().replace(/(.{4})/g,"$1 ").trim()}
 function ibanMask(s){s=s.replace(/\s+/g,"");return s.slice(0,4)+" •••• "+s.slice(-4)}
-function snap(lite){return{P:S.P,bank:S.bank,loc:S.loc,rad:S.rad,sub:S.sub,size:S.size,th:S.th,x:{jobs:S.jobs.filter(function(j){return j.own||j.st!=="open"}).map(function(j){if(!lite)return j;var c=Object.assign({},j);delete c.photos;delete c.proof;return c}),msgs:S.msgs,sv:S.sv,nt:S.nt,hid:S.hid,fav:S.fav,wallet:S.wallet,feed:S.feed,rv:S.rv,spent:S.spent,rwd:S.rwd,wl:S.wl,pn:S.pn,bal:S.bal,points:S.points,took:S.took,posted:S.posted,uf:S.uf,wn:S.wn,nid:S.nid,auto:S.auto,rem:S.rem,rk:S.rk,idis:S.idis,seen:S.seen,lm:S.lm}}}
+function snap(lite){return{P:S.P,bank:S.bank,loc:S.loc,rad:S.rad,autoLoc:S.autoLoc,sub:S.sub,size:S.size,th:S.th,x:{jobs:S.jobs.filter(function(j){return j.own||j.st!=="open"}).map(function(j){if(!lite)return j;var c=Object.assign({},j);delete c.photos;delete c.proof;return c}),msgs:S.msgs,sv:S.sv,nt:S.nt,hid:S.hid,fav:S.fav,wallet:S.wallet,feed:S.feed,rv:S.rv,spent:S.spent,rwd:S.rwd,wl:S.wl,pn:S.pn,bal:S.bal,points:S.points,took:S.took,posted:S.posted,uf:S.uf,wn:S.wn,nid:S.nid,auto:S.auto,rem:S.rem,rk:S.rk,idis:S.idis,seen:S.seen,lm:S.lm}}}
 function save(){if(S.noSave)return;try{localStorage.setItem(KEY,JSON.stringify(snap(false)))}catch(e){try{localStorage.setItem(KEY,JSON.stringify(snap(true)))}catch(e2){}}}
 function applyExtra(o){var x=o.x;if(!x)return;if(x.jobs)x.jobs.forEach(function(j){var i=S.jobs.map(function(y){return y.id}).indexOf(j.id);if(i>=0)S.jobs[i]=j;else S.jobs.push(j)});["msgs","sv","nt","hid","fav","wallet","bal","points","took","posted","uf","wn","nid","auto","rem","rk","idis","seen","lm","feed","rv","spent","rwd","wl","pn"].forEach(function(k){if(x[k]!==undefined&&x[k]!==null)S[k]=x[k]})}
-try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){applyExtra(o);if(o.P)S.P=o.P;if(o.bank)S.bank=o.bank;if(o.loc)S.loc=o.loc;if(o.rad)S.rad=o.rad;if(o.size)S.size=o.size;if(o.th)S.th=o.th;
+try{var o=JSON.parse(localStorage.getItem(KEY)||"null");if(o){applyExtra(o);if(o.P)S.P=o.P;if(o.bank)S.bank=o.bank;if(o.loc)S.loc=o.loc;if(o.autoLoc===false)S.autoLoc=false;if(o.rad)S.rad=Math.min(5,o.rad);if(o.size)S.size=o.size;if(o.th)S.th=o.th;
  if(o.sub&&o.sub.plan&&LIM[o.sub.plan]&&(!o.sub.cancelled||Date.now()<o.sub.renews)){S.sub=o.sub;S.plan=o.sub.plan}}}catch(e){}
 
 var REG="vicino-reg-v1";
 function hsh(s){s=String(s).trim().toLowerCase();var h1=0xdeadbeef,h2=0x41c6ce57,i,c;for(i=0;i<s.length;i++){c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
 function regGet(){try{return JSON.parse(localStorage.getItem(REG)||"{}")}catch(e){return{}}}
 function regSet(h,v){try{var r=regGet();r[h]=v;localStorage.setItem(REG,JSON.stringify(r))}catch(e){}}
-function applySaved(o){applyExtra(o);S.P=o.P||null;S.bank=o.bank||null;S.loc=o.loc||null;if(o.rad)S.rad=o.rad;if(o.size)S.size=o.size;if(o.th)S.th=o.th;if(o.sub&&o.sub.plan&&LIM[o.sub.plan]&&(!o.sub.cancelled||Date.now()<o.sub.renews)){S.sub=o.sub;S.plan=o.sub.plan}}
+function applySaved(o){applyExtra(o);S.P=o.P||null;S.bank=o.bank||null;S.loc=o.loc||null;if(o.rad)S.rad=Math.min(5,o.rad);if(o.size)S.size=o.size;if(o.th)S.th=o.th;if(o.sub&&o.sub.plan&&LIM[o.sub.plan]&&(!o.sub.cancelled||Date.now()<o.sub.renews)){S.sub=o.sub;S.plan=o.sub.plan}}
 function resetSession(){S.P=null;S.bank=null;S.loc=null;S.sub=null;S.plan="free";S.ver=false;S.took=0;S.posted=0;S.points=0;S.fav=[];S.hid=[];S.msgs={};S.sv=[];S.feed=null;S.rv={};S.spent=0;S.rwd=[];S.wl=[];S.pn=[];S.jt="jobs";S.fn=0;S.nt=[];S.nu=0;S.uf=0;S.wn=0;S.rk=false;S.q="";S.wallet={inn:[],out:[]};S.bal={ag:50000,es:0,hf:0,pl:0};S.chat=null;S.selJob=null;S.cat="Alle";S.tab="jobs";S.ob={step:1,name:"",em:"",d:"",m:"",y:"",mail:"",ok:false,sent:false,err:"",idt:"Personalausweis",idok:false,consent:false,tos:false};S.jobs=JT.map(function(t){return{id:t[0],title:t[1],cat:t[2],price:t[3],km:t[4],ang:t[5],mode:t[6],teen:!!t[7],minAge:t[7]===2?16:14,age:t[8],st:"open"}})}
 function loginSheet(err){sheet('<h2 style="margin-top:0">Anmelden</h2><p class="note">Gib die E-Mail-Adresse deines Kontos ein.</p><label for="lg-em">E-Mail-Adresse</label><input id="lg-em" type="email" autocomplete="email" placeholder="name@beispiel.de">'+(err?'<div class="err" role="alert">'+err+'</div>':'')+'<button class="btn" data-login="1">Anmelden</button><div style="height:8px"></div><button class="btn alt" data-newacc="1">Neues Konto erstellen</button>')}
 function entry(){if(CLOUD){cloudAuthSheet(1);return}var a=null;try{a=localStorage.getItem(KEY+"-acc")}catch(e){}if(a)loginSheet();else obSheet()}
@@ -325,7 +325,7 @@ function adSheet(i){var a=ADS[i],o=S.loc?S.loc.ort:"deiner Nähe";
  sheet('<span class="tag">Anzeige</span><h2 style="margin-top:8px">'+a.n+'</h2><p class="meta">'+a.k+' in '+esc(o)+'</p><p>'+a.t+'</p><div class="code" aria-label="Gutscheincode">'+a.code+'</div><p class="note">Echte Anzeigen kommen nur von lokalen Partnern, sind nicht personalisiert und werden nie unter 18-Jährigen gezeigt.</p>'+(mayBuy()?'<button class="btn" data-sub="1">Werbung entfernen mit Pro</button><div style="height:8px"></div>':'')+'<button class="btn alt" data-close="1">Schließen</button>')}
 
 /* ---------- Karte ---------- */
-var WK=3.4,WY=2.3;
+var WK=34,WY=23;
 function pinPos(j){var a=j.ang*Math.PI/180;return[200+Math.cos(a)*j.km*WK,150+Math.sin(a)*j.km*WY]}
 function mapInner(){
  var m=S.map,k=m.k,jobs=visibleJobs(),r=S.rad;
@@ -347,6 +347,22 @@ function lmapLoad(){if(LMAP.loading)return;LMAP.loading=1;if(window.L&&window.L.
  var c=document.createElement("link");c.rel="stylesheet";c.href="leaflet.css";document.head.appendChild(c);
  var srcs=["leaflet.js","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"],i=0;
  (function nx(){if(i>=srcs.length)return;var s=document.createElement("script");s.src=srcs[i++];s.onload=function(){if(window.L&&window.L.map){LMAP.ok=true;render()}else nx()};s.onerror=function(){s.remove();nx()};document.head.appendChild(s)})()}
+
+var LIVE={id:null,on:false,gl:null,gt:0,busy:false,err:""};
+function liveWanted(){return!!(S.P&&S.P.perm&&S.P.perm.loc&&S.autoLoc!==false&&navigator.geolocation)}
+function kmBetween(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
+function liveErr(e){if(e&&e.code===1){LIVE.on=false;S.autoLoc=false;save();liveStop();render()}}
+function liveStart(){if(LIVE.id!==null||!liveWanted())return;try{LIVE.id=navigator.geolocation.watchPosition(livePos,liveErr,{enableHighAccuracy:false,maximumAge:60000});clearInterval(LIVE.tm);LIVE.tm=setInterval(function(){if(LIVE.id!==null&&!document.hidden)navigator.geolocation.getCurrentPosition(livePos,liveErr,{enableHighAccuracy:false,maximumAge:60000,timeout:20000})},120000)}catch(e){LIVE.id=null}}
+function liveStop(){clearInterval(LIVE.tm);if(LIVE.id!==null){try{navigator.geolocation.clearWatch(LIVE.id)}catch(e){}LIVE.id=null}LIVE.on=false}
+function livePos(p){var la=+p.coords.latitude.toFixed(3),lo=+p.coords.longitude.toFixed(3),was=LIVE.on;LIVE.on=true;
+ if(!S.loc)return;
+ var L=S.loc,moved=!L.lat||kmBetween(L.lat,L.lng,la,lo)>0.3;
+ if(moved){L.lat=la;L.lng=lo;S.map={k:1,x:0,y:0};save();render()}else if(!was)render();
+ var far=!LIVE.gl||kmBetween(LIVE.gl[0],LIVE.gl[1],la,lo)>1;
+ if(far&&!LIVE.busy&&Date.now()-LIVE.gt>60000&&navigator.onLine!==false){LIVE.busy=true;LIVE.gt=Date.now();
+  fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&accept-language=de&lat="+la+"&lon="+lo,{headers:{"Accept":"application/json"}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){LIVE.busy=false;LIVE.gl=[la,lo];var a=j&&j.address||{},ort=a.city||a.town||a.village||a.municipality||"";if(!ort||!S.loc)return;
+   var L=S.loc,neu=ort!==L.ort;L.ort=ort;L.region=a.state||L.region;L.kreis=a.county||(a.city?a.city:L.kreis);L.lat=la;L.lng=lo;save();
+   if(neu){render();toast("Standort aktualisiert: "+ort);if(CLOUD&&S.P)cloudSaveProfile().then(function(){return cloudRefresh()})}}).catch(function(){LIVE.busy=false})}}
 function geocodeLoc(Lc,cb){if(!Lc||!Lc.ort)return;var q=[Lc.ort,Lc.kreis,Lc.region,"Deutschland"].filter(Boolean).join(", ");
  fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=de&q="+encodeURIComponent(q),{headers:{"Accept":"application/json"}}).then(function(r){return r.ok?r.json():[]}).then(function(a){if(a&&a[0]&&S.loc===Lc){Lc.lat=+(+a[0].lat).toFixed(4);Lc.lng=+(+a[0].lon).toFixed(4);save();cb&&cb()}}).catch(function(){})}
 function jobLL(j,Lc){var a=j.ang*Math.PI/180,dn=Math.sin(a)*j.km,de=Math.cos(a)*j.km;return[Lc.lat-dn/111.32,Lc.lng+de/(111.32*Math.cos(Lc.lat*Math.PI/180))]}
@@ -358,7 +374,7 @@ function lmapMount(){var slot=document.getElementById("mapslot");if(!slot||!lmap
   var t=Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(LMAP.map);
   t.on("tileload",function(){LMAP.loaded++});t.on("tileerror",function(){LMAP.err++;if(LMAP.err>=2&&!LMAP.loaded&&!LMAP.dead){LMAP.dead=true;render()}});setTimeout(function(){if(!LMAP.loaded&&LMAP.err&&!LMAP.dead){LMAP.dead=true;render()}},8000);
   LMAP.layer=Lf.layerGroup().addTo(LMAP.map)}
- var key=Lc.lat+","+Lc.lng+","+S.rad;if(LMAP.key!==key){LMAP.key=key;LMAP.map.setView([Lc.lat,Lc.lng],S.rad<=5?13:S.rad<=10?12:S.rad<=25?11:10)}
+ var key=Lc.lat+","+Lc.lng+","+S.rad;if(LMAP.key!==key){LMAP.key=key;LMAP.map.setView([Lc.lat,Lc.lng],S.rad<=1?15:S.rad<=3?14:13)}
  var vis=visibleJobs().filter(function(j){return(S.cat==="Alle"||j.cat===S.cat)&&fOk(j)&&qOk(j)});
  if(!LMAP.base||LMAP.baseKey!==key){if(LMAP.base)LMAP.layer.removeLayer(LMAP.base);if(LMAP.mk)Object.keys(LMAP.mk).forEach(function(id){LMAP.layer.removeLayer(LMAP.mk[id].m)});LMAP.baseKey=key;LMAP.base=Lf.layerGroup([Lf.circle([Lc.lat,Lc.lng],{radius:S.rad*1000,color:"#2A6F7F",weight:1.5,dashArray:"6 6",fillOpacity:.05,interactive:false}),Lf.marker([Lc.lat,Lc.lng],{icon:Lf.divIcon({className:"",html:'<div class="lhome"></div>',iconSize:null}),interactive:false,keyboard:false})]).addTo(LMAP.layer);LMAP.mk={}}
  LMAP.mk=LMAP.mk||{};var seen={};
@@ -382,7 +398,7 @@ function pinCard(){
 function viewJobs(){if(S.jt==="feed"&&S.P&&S.loc)return feedView();
  var L=S.loc;
  if(!L)return'<h1>Aufträge in deiner Nähe</h1><p class="sub">Such dir etwas aus und hilf mit.</p><div class="card"><h3>Wo wohnst du?</h3><p class="note">Gib deinen Wohnort an. Dann zeigen wir dir Aufträge in deiner Nähe.</p><button class="btn" data-loc="1">Wohnort festlegen</button></div>'+adCard(0);
- var bar='<div class="card"><div class="row"><div><b style="display:flex;gap:6px;align-items:center">'+ico("pin").replace("<svg","<svg width=\"20\" height=\"20\"")+esc(L.ort)+'</b><div class="meta" style="margin:0">'+esc([L.kreis,L.region].filter(Boolean).join(", "))+'</div></div><button class="chip" data-loc="1">Ändern</button></div><div class="seg" style="margin-top:12px" role="group" aria-label="Umkreis">'+[5,10,25,50].map(function(r){return'<button data-rad="'+r+'" aria-pressed="'+(S.rad===r)+'">'+r+' km</button>'}).join("")+'</div></div>';
+ var bar='<div class="card"><div class="row"><div><b style="display:flex;gap:6px;align-items:center">'+ico("pin").replace("<svg","<svg width=\"20\" height=\"20\"")+esc(L.ort)+'</b><div class="meta" style="margin:0">'+esc([L.kreis,L.region].filter(Boolean).join(", "))+'</div>'+(LIVE.on?'<div class="meta" style="margin:2px 0 0;color:var(--fjord);font-weight:600">● Passt sich automatisch an</div>':(S.P&&S.P.perm&&S.P.perm.loc&&navigator.geolocation?'<button class="lnk" data-autoloc="1" style="margin-top:2px">Standort automatisch anpassen</button>':''))+'</div><button class="chip" data-loc="1">Ändern</button></div><div class="seg" style="margin-top:12px" role="group" aria-label="Umkreis">'+[1,2,3,5].map(function(r){return'<button data-rad="'+r+'" aria-pressed="'+(S.rad===r)+'">'+r+' km</button>'}).join("")+'</div></div>';
  var vis=visibleJobs();
  var chips='<div class="chips">'+CATS.map(function(c){return'<button class="chip" aria-pressed="'+(S.cat===c)+'" data-cat="'+c+'">'+c+'</button>'}).join("")+'</div>';
  var jobs=vis.filter(function(j){return(S.cat==="Alle"||j.cat===S.cat)&&fOk(j)&&qOk(j)}).sort(function(a,b){return S.flt.sort==="pr"?b.price-a.price:a.km-b.km});
@@ -391,7 +407,7 @@ function viewJobs(){if(S.jt==="feed"&&S.P&&S.loc)return feedView();
   var tags='<div class="tags">'+(S.wl&&S.wl.indexOf(j.id)>=0?'<span class="tag">★ Gemerkt</span>':'')+(j.vol?'<span class="tag p">Ehrenamt</span>':'')+(j.teen?'<span class="tag">Ab '+j.minAge+' Jahren</span>':'<span class="tag">Ab 18</span>')+'<span class="tag">'+(j.mode==="instant"?"Sofort-Annahme":"Bewerbung")+'</span></div>';
   var btn=lk?'<button class="btn lock" data-up="1">In '+lk+' Min. für dich sichtbar. Früher mit Pro oder Max</button>':'<button class="btn" data-take="'+j.id+'">'+(j.mode==="instant"?"Auftrag übernehmen":"Bewerben")+' · du erhältst '+eur(j.price*(1-myRate()/100))+'</button>';
   return'<article class="card"><div class="row"><h3><button class="lnk" data-det="'+j.id+'">'+esc(j.title)+'</button></h3><div class="price">'+eur(j.price)+'</div></div><div class="meta">'+ico("pin")+esc(placeOf(j))+' · '+String(j.km).replace(".",",")+' km</div>'+tags+btn+'</article>'+(i%3===1?adCard(i):"")}).join("");
- var empty='<div class="empty">'+(S.cat==="Alle"?'Im Umkreis von '+S.rad+' km ist gerade nichts offen.':'In dieser Kategorie ist im Umkreis von '+S.rad+' km gerade nichts offen.')+' Vergrößere den Umkreis oder schau später noch mal vorbei.'+(S.rad<50?'<button class="btn" data-rad="50">Umkreis auf 50 km erweitern</button>':'')+'</div>';
+ var empty='<div class="empty">'+(S.cat==="Alle"?'Im Umkreis von '+S.rad+' km ist gerade nichts offen.':'In dieser Kategorie ist im Umkreis von '+S.rad+' km gerade nichts offen.')+' Vergrößere den Umkreis (höchstens 5 km) oder schau später noch mal vorbei.'+(S.rad<5?'<button class="btn" data-rad="5">Umkreis auf 5 km erweitern</button>':'')+'</div>';
  var tn=isTeen()?'<div class="banner">'+ico("shield").replace("<svg","<svg width=\"18\" height=\"18\" style=\"vertical-align:-3px\"")+' Du siehst nur leichte Aufträge, die für dein Alter freigegeben sind.</div>':'';
  var info=S.took===0&&S.P&&!S.P.used?'<p class="note">Starthilfe: Dein erster Auftrag ist ohne Wartezeit für dich frei.</p>':wait()>0?'<p class="note">Neue Aufträge siehst du '+wait()+' Minuten nach den Abos mit früherem Zugriff.'+(S.plan==="free"?' Aufträge ab 35 € siehst du nach '+(wait()+BIG_EXTRA)+' Minuten, mit Pro oder Max genauso früh wie alle anderen.':'')+'</p>':'<p class="note">Du siehst neue Aufträge als Erste.</p>';
  return'<div class="row" style="align-items:center"><h1>Aufträge in deiner Nähe</h1><button class="chip" data-nt="1">Mitteilungen'+(S.nu?' ('+S.nu+')':'')+'</button></div><p class="sub">'+jobs.length+' offen im Umkreis von '+S.rad+' km.</p>'+instBanner()+jtSeg()+tn+'<div class="cols"><div class="colL">'+bar+mapBox()+pinCard()+searchCard()+chips+filterCard()+'</div><div class="colR">'+(list||empty+(fCount()?'<button class="btn" data-fl="reset:1">Filter zurücksetzen</button>':'')+adCard(0))+info+'</div></div>'}
@@ -541,7 +557,7 @@ function locSave(){
  var f=S.lf,ort=f.ort.trim();if(!ort){toast("Bitte trag deinen Wohnort ein.");return}
  var g=findOrt(ort),region=f.region.trim(),kreis=f.kreis.trim();
  if(g){ort=g.ort;if(!region)region=g.region;if(!kreis)kreis=g.kreis}
- S.loc={region:region,kreis:kreis,ort:ort};if(f.lat&&String(f.ort||"").trim().toLowerCase()===ort.toLowerCase()){S.loc.lat=f.lat;S.loc.lng=f.lng}else{LMAP.gc=1;geocodeLoc(S.loc,function(){render()})}S.f.where="";S.map={k:1,x:0,y:0};save();sheet("");render();if(CLOUD&&S.P)cloudSaveProfile().then(function(){return cloudRefresh()});toast("Wohnort gespeichert: "+ort)}
+ S.autoLoc=!!f.lat;if(S.autoLoc)liveStart();else liveStop();S.loc={region:region,kreis:kreis,ort:ort};if(f.lat&&String(f.ort||"").trim().toLowerCase()===ort.toLowerCase()){S.loc.lat=f.lat;S.loc.lng=f.lng}else{LMAP.gc=1;geocodeLoc(S.loc,function(){render()})}S.f.where="";S.map={k:1,x:0,y:0};save();sheet("");render();if(CLOUD&&S.P)cloudSaveProfile().then(function(){return cloudRefresh()});toast("Wohnort gespeichert: "+ort)}
 
 /* ---------- Nachrichten, Detail, Verifizierung ---------- */
 function viewMsg(){var ts=S.jobs.filter(function(j){return j.st!=="open"&&S.hid.indexOf(j.id)<0&&!chatGone(j)});if(S.chat&&J(S.chat)&&chatGone(J(S.chat))){purgeChats();S.chat=null}if(S.chat&&S.unr)delete S.unr[S.chat];if(S.chat&&(!WIDE()||!ts.length))return chatView();if(ts.length){var lh='<h1>Nachrichten</h1><p class="sub">Tippe auf einen Auftrag, um zu schreiben.</p>'+ts.map(function(j){return'<article class="card"><button class="lnk" data-chat="'+j.id+'"><b>'+esc(j.title)+'</b>'+((S.unr||{})[j.id]?' <span class="tag p">'+S.unr[j.id]+' neu</span>':'')+'<div class="meta">'+(j.own?"Chat mit "+HN(j):"Chat mit "+PN(j))+'</div>'+((S.msgs[j.id]&&S.msgs[j.id].length)?'<div class="note" style="margin:2px 0 0">'+esc(S.msgs[j.id][S.msgs[j.id].length-1].t.slice(0,70))+'</div>':'')+'</button></article>'}).join("")+adCard(3);return WIDE()?'<div class="cols chat2"><div class="colL">'+lh+'</div><div class="colR">'+(S.chat&&J(S.chat)?chatView():'<div class="empty" style="margin-top:56px">Wähle links einen Chat aus.</div>')+'</div></div>':lh}return'<h1>Nachrichten</h1><p class="sub">Hier chattest du mit Helfern und Auftraggebern.</p><div class="empty">Noch keine Nachrichten. Sobald du einen Auftrag übernimmst oder jemand deinen annimmt, startet hier der Chat. Telefonnummern bleiben bis zum Abschluss verborgen.<div style="height:12px"></div><button class="btn" data-tab="jobs">Aufträge ansehen</button></div>'+adCard(3)}
@@ -798,7 +814,7 @@ function bstep(kind,t){
   if(js.filter(function(x){return x.st==="open"}).length>=5)return false;
   var po=bpick(B.u.filter(function(u){return u.band==="adult"&&u.bal>=2000})),tp=bpick(BTP);if(!po)return false;
   var pr=Math.max(10,Math.round(tp[1]*(0.8+Math.random()*0.5)/5)*5)*100;
-  js.push({id:B.nid++,title:tp[0],price:pr,po:po.id,he:null,st:"open",teen:!!tp[2],t:t,km:Math.round((0.5+Math.random()*Math.random()*30)*10)/10,ang:Math.floor(Math.random()*360)});
+  js.push({id:B.nid++,title:tp[0],price:pr,po:po.id,he:null,st:"open",teen:!!tp[2],t:t,km:Math.round((0.2+Math.random()*Math.random()*4.7)*10)/10,ang:Math.floor(Math.random()*360)});
   blog(po.name+" stellt einen Auftrag ein: "+tp[0]+" ("+eur(pr/100)+")",null,null,null,t);return true}
  if(kind==="take"){
   var o=bshuf(js.filter(function(x){return x.st==="open"}));
@@ -863,7 +879,7 @@ document.addEventListener("click",function(e){
   if(d.newacc){sheet("");obSheet();return}
   if(d.cx){S.cx={id:+d.cx,soon:startOf(J(+d.cx))-Date.now()<864e5};cxSheet();return}
   if(d.pm){var q=d.pm.split(":");S.pm[q[0]]=q[1]==="1";if(q[1]==="1"){try{if(q[0]==="loc"&&navigator.geolocation)navigator.geolocation.getCurrentPosition(function(){},function(){},{timeout:8000});if(q[0]==="notif"&&window.Notification)Notification.requestPermission();if(q[0]==="cam")camAsk(null,function(){S.pm.cam=false;permSheet()})}catch(e){}}permSheet();return}
-  if(d.pmgo){if(S.P){S.P.perm={loc:!!S.pm.loc,notif:!!S.pm.notif,cam:!!S.pm.cam};save()}sheet("");if(S.pmFirst){S.pmFirst=false;if(!S.bank&&!CLOUD)bankSheet(true);else if(!S.loc){S.lf={region:"",kreis:"",ort:""};locSheet(true)}}else toast("Gespeichert.");return}
+  if(d.pmgo){if(S.P){S.P.perm={loc:!!S.pm.loc,notif:!!S.pm.notif,cam:!!S.pm.cam};save();if(S.P.perm.loc)liveStart();else liveStop()}sheet("");if(S.pmFirst){S.pmFirst=false;if(!S.bank&&!CLOUD)bankSheet(true);else if(!S.loc){S.lf={region:"",kreis:"",ort:""};locSheet(true)}}else toast("Gespeichert.");return}
   if(d.perm){var pp=S.P&&S.P.perm||{};S.pm={loc:pp.loc===undefined?null:pp.loc,notif:pp.notif===undefined?null:pp.notif,cam:pp.cam===undefined?null:pp.cam};S.pmFirst=false;permSheet();return}
   if(d.cxs){S.cx.soon=d.cxs==="1";cxSheet();return}
   if(d.cxgo){var cj=J(S.cx.id),m;S.hl=[];mv("es","ag",Math.round(cj.price*100),"Absage, Rückerstattung: "+cj.title,!!cj.own);if(cj.own)S.jobs=S.jobs.filter(function(x){return x.id!==cj.id});else{cj.st="open";S.took=Math.max(0,S.took-1)}if(S.cx.soon){S.wn=(S.wn||0)+1;if(S.wn<=2)m="Kurzfristige Absage. Das ist Warnung "+S.wn+" von 2.";else{S.points=Math.max(0,S.points-20);m="Kurzfristige Absage. 20 Punkte wurden abgezogen."}}else m="Auftrag abgesagt. Das Geld geht zurück.";sheet("");render();toast(m);return}
@@ -960,11 +976,12 @@ document.addEventListener("click",function(e){
  if(d.mode){S.mode=d.mode;render();return}
  if(d.mine){S.mine=d.mine;render();return}
  if(d.fpick){S.f[d.f]=d.fpick;render();return}
+ if(d.autoloc){S.autoLoc=true;save();liveStart();toast("Dein Standort passt sich jetzt automatisch an.");return}
  if(d.loc){S.lf=S.loc?{region:S.loc.region,kreis:S.loc.kreis,ort:S.loc.ort}:{region:"",kreis:"",ort:""};locSheet(false);return}
  if(d.lf){var f=S.lf,v=d.lv;f[d.lf]=v;if(d.lf==="region"){f.kreis="";f.ort=""}if(d.lf==="kreis")f.ort="";if(d.lf==="ort"){var g=findOrt(v);if(g){f.region=g.region;f.kreis=g.kreis}}locSheet(S.lfFirst);return}
  if(d.geo){S.geoTried=true;geoFill(false);return}
  if(d.locsave){S.geoMsg="";locSave();return}
- if(d.rad){S.rad=+d.rad;S.map={k:1,x:0,y:0};save();render();return}
+ if(d.rad){S.rad=Math.min(5,+d.rad);S.map={k:1,x:0,y:0};save();render();return}
  if(d.ad){adSheet(+d.ad);return}
  if(d.sub){subSheet();return}
  if(d.buy){checkout(d.buy);return}
@@ -1075,7 +1092,7 @@ function applyMe(p,priv){var old=S.P&&S.P.uid===p.id?S.P:{},av=p.avatar&&typeof 
  S.P={uid:p.id,name:cleanName(p.name),age:priv&&priv.birth_date?ageOfIso(priv.birth_date):(old.age||18),band:"adult",em:CL.email||old.em||"",id:true,used:true,h:"",bio:p.bio||"",av:p.avail||[],photo:okImg(p.photo)?p.photo:"",perm:old.perm,tour:old.tour,noads:true};
  if(av)S.P.avs=av;S.points=p.points;S.wn=p.cancel_warns;S.ver=true;S.plan="free";S.sub=null;
  S.loc=p.ort?{region:p.region||"",kreis:p.kreis||"",ort:p.ort}:null;CL.users[p.id]=p}
-function afterLogin(){save();if(!S.P)return;if(!S.P.perm){S.pm={loc:null,notif:null};S.pmFirst=true;permSheet();return}if(!S.loc){S.lf={region:"",kreis:"",ort:""};locSheet(true)}}
+function afterLogin(){save();if(!S.P)return;liveStart();if(!S.P.perm){S.pm={loc:null,notif:null};S.pmFirst=true;permSheet();return}if(!S.loc){S.lf={region:"",kreis:"",ort:""};locSheet(true)}}
 function cloudAuthSheet(step,err){CL.as=step||CL.as||1;var e=err?'<div class="err" role="alert">'+esc(err)+'</div>':'';
  if(CL.as===1)sheet('<h2 style="margin-top:0">Willkommen bei Vicino</h2><p class="note">Melde dich mit deiner E-Mail-Adresse an oder registriere dich. Wir schicken dir einen Code, ein Passwort brauchst du nicht.</p><label for="au-em">E-Mail-Adresse</label><input id="au-em" type="email" autocomplete="email" inputmode="email" placeholder="name@beispiel.de" value="'+esc(CL.em||"")+'">'+e+'<div style="height:12px"></div><button class="btn" data-ausend="1">Code senden</button><div style="height:10px"></div><button class="chip" data-aupw="1">Mit Passwort anmelden (Testzugang)</button>'+legalLinks());
  else if(CL.as===3)sheet('<h2 style="margin-top:0">Mit Passwort anmelden</h2><p class="note">Nur für Testzugänge, die der Betreiber angelegt hat. Normale Konten melden sich per E-Mail-Code an.</p><label for="au-em">E-Mail-Adresse</label><input id="au-em" type="email" autocomplete="username" value="'+esc(CL.em||"")+'"><label for="au-pw">Passwort</label><input id="au-pw" type="password" autocomplete="current-password">'+e+'<div style="height:12px"></div><button class="btn" data-aupwgo="1">Anmelden</button><div style="height:8px"></div><button class="btn alt" data-auback="1">Zurück</button>');
@@ -1236,6 +1253,7 @@ document.addEventListener("change",function(e){var t=e.target;if(t.id!=="bak-f"|
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(){SWOK=true;if(S.P)render()}).catch(function(){})})}
 try{var CAP=window.Capacitor,CAPP=CAP&&CAP.Plugins&&CAP.Plugins.App;if(CAPP)CAPP.addListener("backButton",function(){var sh=document.getElementById("sheet"),co=document.getElementById("coach");if(co){coachEnd();return}if(sh&&!sh.hidden){sheet("");return}if(S.tab==="msg"&&S.chat){S.chat=null;render();return}if(S.tab!=="jobs"){S.tab="jobs";render();window.scrollTo(0,0);return}CAPP.exitApp()})}catch(e){}
 if(S.P)persistStore();
+try{setTimeout(liveStart,400);document.addEventListener("visibilitychange",function(){if(document.hidden)liveStop();else liveStart()});}catch(e){}
 try{if(navigator.onLine!==false)lmapLoad();window.addEventListener("online",function(){LMAP.dead=false;LMAP.err=0;lmapLoad();render()})}catch(e){}
 if(CLOUD){cloudBoot()}else{render();
 if(!S.P)entry();else if(!S.bank)bankSheet(true);else if(!S.loc){S.lf={region:"",kreis:"",ort:""};locSheet(true)}}
