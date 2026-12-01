@@ -315,7 +315,7 @@ function adrPump(){if(ADR.busy||!ADR.q.length)return;var id=ADR.q.shift(),j=J(id
   var lat=+(+x.lat).toFixed(5),lng=+(+x.lon).toFixed(5),d=kmBetween(S.loc.lat,S.loc.lng,lat,lng),km=Math.max(0.1,Math.round(d*10)/10);
   if(km>5){lat=+la;lng=+lo;km=j.km}
   S.adr[id]={k:k,road:road,hn:a.house_number||String(1+(id*7)%48),plz:a.postcode||"",ort:a.city||a.town||a.village||a.municipality||a.suburb||S.loc.ort,lat:lat,lng:lng,km:km};j.km=km;
-  clearTimeout(ADR.rt);ADR.rt=setTimeout(function(){save();render()},400)}).catch(function(){delete ADR.inq[id]}).then(function(){setTimeout(function(){ADR.busy=false;adrPump()},1100)})}
+  clearTimeout(ADR.rt);ADR.rt=setTimeout(function(){save();softRender()},400)}).catch(function(){delete ADR.inq[id]}).then(function(){setTimeout(function(){ADR.busy=false;adrPump()},1100)})}
 function placeOf(j){
  if(j.own||j.cloud)return j.place;var L=S.loc;if(!L)return"in der Nähe";var ad=adrOf(j);if(ad)return ad.road+", "+ad.ort;
  if(j.km<=3)return L.ort+" "+["Mitte","Nord","Süd","West","Ost"][j.id%5];
@@ -363,27 +363,32 @@ function mapInner(){
 function mapClamp(){var m=S.map;m.k=Math.max(1,Math.min(6,m.k));m.x=Math.max(400-400*m.k,Math.min(0,m.x));m.y=Math.max(300-300*m.k,Math.min(0,m.y))}
 function mapRedraw(){var s=document.getElementById("mapsvg");if(s)s.innerHTML=mapInner()}
 function zoomAt(cx,cy,f){var m=S.map,k2=Math.max(1,Math.min(6,m.k*f)),r=k2/m.k;m.x=cx-(cx-m.x)*r;m.y=cy-(cy-m.y)*r;m.k=k2;mapClamp();mapRedraw()}
+
+var SR={p:0};
+function typingNow(){var ae=document.activeElement,app=document.getElementById("app");return!!(ae&&app&&app.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))}
+function softRender(){if(typingNow()){SR.p=1;return}SR.p=0;render()}
+document.addEventListener("focusout",function(){if(!SR.p)return;setTimeout(function(){if(SR.p&&!typingNow()){SR.p=0;render()}},300)});
 var LMAP={ok:false,dead:false,map:null,el:null,layer:null,key:"",err:0,loaded:0,loading:0,gc:0};
 function lmapLoad(){if(LMAP.loading)return;LMAP.loading=1;if(window.L&&window.L.map){LMAP.ok=true;return}
  var c=document.createElement("link");c.rel="stylesheet";c.href="leaflet.css";document.head.appendChild(c);
  var srcs=["leaflet.js","https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"],i=0;
- (function nx(){if(i>=srcs.length)return;var s=document.createElement("script");s.src=srcs[i++];s.onload=function(){if(window.L&&window.L.map){LMAP.ok=true;render()}else nx()};s.onerror=function(){s.remove();nx()};document.head.appendChild(s)})()}
+ (function nx(){if(i>=srcs.length)return;var s=document.createElement("script");s.src=srcs[i++];s.onload=function(){if(window.L&&window.L.map){LMAP.ok=true;softRender()}else nx()};s.onerror=function(){s.remove();nx()};document.head.appendChild(s)})()}
 
 var LIVE={id:null,on:false,gl:null,gt:0,busy:false,err:""};
 function liveWanted(){return!!(S.P&&S.P.perm&&S.P.perm.loc&&S.autoLoc!==false&&navigator.geolocation)}
 function kmBetween(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
-function liveErr(e){if(e&&e.code===1){LIVE.on=false;S.autoLoc=false;save();liveStop();render()}}
+function liveErr(e){if(e&&e.code===1){LIVE.on=false;S.autoLoc=false;save();liveStop();softRender()}}
 function liveStart(){if(LIVE.id!==null||!liveWanted())return;try{LIVE.id=navigator.geolocation.watchPosition(livePos,liveErr,{enableHighAccuracy:false,maximumAge:60000});clearInterval(LIVE.tm);LIVE.tm=setInterval(function(){if(LIVE.id!==null&&!document.hidden)navigator.geolocation.getCurrentPosition(livePos,liveErr,{enableHighAccuracy:false,maximumAge:60000,timeout:20000})},120000)}catch(e){LIVE.id=null}}
 function liveStop(){clearInterval(LIVE.tm);if(LIVE.id!==null){try{navigator.geolocation.clearWatch(LIVE.id)}catch(e){}LIVE.id=null}LIVE.on=false}
 function livePos(p){var la=+p.coords.latitude.toFixed(3),lo=+p.coords.longitude.toFixed(3),was=LIVE.on;LIVE.on=true;
  if(!S.loc)return;
  var L=S.loc,moved=!L.lat||kmBetween(L.lat,L.lng,la,lo)>0.3;
- if(moved){L.lat=la;L.lng=lo;S.map={k:1,x:0,y:0};save();render()}else if(!was)render();
+ if(moved){L.lat=la;L.lng=lo;S.map={k:1,x:0,y:0};save();softRender()}else if(!was)softRender();
  var far=!LIVE.gl||kmBetween(LIVE.gl[0],LIVE.gl[1],la,lo)>1;
  if(far&&!LIVE.busy&&Date.now()-LIVE.gt>60000&&navigator.onLine!==false){LIVE.busy=true;LIVE.gt=Date.now();
   fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&accept-language=de&lat="+la+"&lon="+lo,{headers:{"Accept":"application/json"}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){LIVE.busy=false;LIVE.gl=[la,lo];var a=j&&j.address||{},ort=a.city||a.town||a.village||a.municipality||"";if(!ort||!S.loc)return;
    var L=S.loc,neu=ort!==L.ort;L.ort=ort;L.region=a.state||L.region;L.kreis=a.county||(a.city?a.city:L.kreis);L.lat=la;L.lng=lo;save();
-   if(neu){render();toast("Standort aktualisiert: "+ort);if(CLOUD&&S.P)cloudSaveProfile().then(function(){return cloudRefresh()})}}).catch(function(){LIVE.busy=false})}}
+   if(neu){softRender();toast("Standort aktualisiert: "+ort);if(CLOUD&&S.P)cloudSaveProfile().then(function(){return cloudRefresh()})}}).catch(function(){LIVE.busy=false})}}
 function geocodeLoc(Lc,cb){if(!Lc||!Lc.ort)return;var q=[Lc.ort,Lc.kreis,Lc.region,"Deutschland"].filter(Boolean).join(", ");
  fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=de&q="+encodeURIComponent(q),{headers:{"Accept":"application/json"}}).then(function(r){return r.ok?r.json():[]}).then(function(a){if(a&&a[0]&&S.loc===Lc){Lc.lat=+(+a[0].lat).toFixed(4);Lc.lng=+(+a[0].lon).toFixed(4);save();cb&&cb()}}).catch(function(){})}
 function jobLL(j,Lc){var ad=adrOf(j);if(ad&&ad.lat)return[ad.lat,ad.lng];var a=j.ang*Math.PI/180,dn=Math.sin(a)*j.km,de=Math.cos(a)*j.km;return[Lc.lat-dn/111.32,Lc.lng+de/(111.32*Math.cos(Lc.lat*Math.PI/180))]}
@@ -393,7 +398,7 @@ function lmapMount(){var slot=document.getElementById("mapslot");if(!slot||!lmap
  if(LMAP.el.parentNode!==slot)slot.insertBefore(LMAP.el,slot.firstChild);
  if(!LMAP.map){LMAP.map=Lf.map(LMAP.el,{zoomControl:true,attributionControl:true,tap:true});LMAP.map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   var t=Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(LMAP.map);
-  t.on("tileload",function(){LMAP.loaded++});t.on("tileerror",function(){LMAP.err++;if(LMAP.err>=2&&!LMAP.loaded&&!LMAP.dead){LMAP.dead=true;render()}});setTimeout(function(){if(!LMAP.loaded&&LMAP.err&&!LMAP.dead){LMAP.dead=true;render()}},8000);
+  t.on("tileload",function(){LMAP.loaded++});t.on("tileerror",function(){LMAP.err++;if(LMAP.err>=2&&!LMAP.loaded&&!LMAP.dead){LMAP.dead=true;softRender()}});setTimeout(function(){if(!LMAP.loaded&&LMAP.err&&!LMAP.dead){LMAP.dead=true;softRender()}},8000);
   LMAP.layer=Lf.layerGroup().addTo(LMAP.map)}
  var key=Lc.lat+","+Lc.lng+","+S.rad;if(LMAP.key!==key){LMAP.key=key;LMAP.map.setView([Lc.lat,Lc.lng],S.rad<=1?15:S.rad<=3?14:13)}
  var vis=visibleJobs().filter(function(j){return(S.cat==="Alle"||j.cat===S.cat)&&fOk(j)&&qOk(j)});
@@ -406,7 +411,7 @@ function lmapMount(){var slot=document.getElementById("mapslot");if(!slot||!lmap
  Object.keys(LMAP.mk).forEach(function(id){if(!seen[id]){LMAP.layer.removeLayer(LMAP.mk[id].m);delete LMAP.mk[id]}});
  setTimeout(function(){if(LMAP.map)LMAP.map.invalidateSize()},30)}
 function mapBox(){if(lmapReady())return'<div class="mapbox lmapbox" id="mapslot"><div class="maphint" style="z-index:500">Orte der Aufträge nur ungefähr</div></div>';
- if(S.loc&&!S.loc.lat&&!LMAP.gc&&navigator.onLine!==false){LMAP.gc=1;geocodeLoc(S.loc,function(){render()})}
+ if(S.loc&&!S.loc.lat&&!LMAP.gc&&navigator.onLine!==false){LMAP.gc=1;geocodeLoc(S.loc,function(){softRender()})}
  return svgMapBox()}
 function svgMapBox(){
  return'<div class="mapbox" id="mapbox"><svg id="mapsvg" viewBox="0 0 400 300" role="group" aria-label="Karte mit Aufträgen im Umkreis von '+S.rad+' km. Mit zwei Fingern zoomen, mit einem Finger verschieben.">'+mapInner()+'</svg>'+
@@ -891,7 +896,7 @@ function syncBots(){
   if(j){j.age=age;return}
   S.jobs.push({id:1000+b.id,bid:b.id,pn:B.u[b.po].name,title:b.title,cat:bcat(b.title),price:b.price/100,km:b.km,ang:b.ang,mode:"instant",teen:b.teen,minAge:14,age:age,st:"open"});ch=true});
  return ch}
-function simOn(){clearInterval(B.tm);if(B.on)B.tm=setInterval(function(){syncBots();botStep(Date.now());var ch=syncBots();scanNotes();if(ch)S.dirty=1;var ae=document.activeElement;if(S.dirty&&S.tab==="jobs"&&document.getElementById("sheet").hidden&&!(ae&&ae.id==="jq")){S.dirty=0;render()}},3500)}
+function simOn(){clearInterval(B.tm);if(B.on)B.tm=setInterval(function(){syncBots();botStep(Date.now());var ch=syncBots();scanNotes();if(ch)S.dirty=1;var ae=document.activeElement;if(S.dirty&&S.tab==="jobs"&&document.getElementById("sheet").hidden&&!(ae&&(ae.id==="jq"||typingNow()))){S.dirty=0;render()}},3500)}
 function levelsCard(){var l=lvl();return'<div class="card"><h3>So sinkt deine Provision</h3><p class="note">Jeder erledigte Auftrag als Helfer bringt 5 bis 40 Punkte, je nach Art und Preis des Auftrags (auf höheren Stufen etwas weniger), jeder erledigte Auftrag, den du aufgegeben hast, 5 Punkte. Für die Anmeldung gibt es 10 Punkte als Start. Je höher deine Stufe, desto weniger Provision zahlst du. Mit Pro zahlst du auf jeder Stufe 1 Prozentpunkt weniger, mit Max 2 Prozentpunkte weniger (auf Gold also 4 % bzw. 3 %). Ab Silber siehst du neue Aufträge 5 Minuten früher, ab Gold 10 Minuten früher.</p>'+LEVELS.map(function(x){var me=x[1]===l[1];return'<div class="hist"><div>'+(me?'<b>':'')+x[1]+' · ab '+x[0]+' Punkten'+(me?' (du)</b>':'')+'</div><b>'+x[2]+' %</b></div>'}).join("")+'</div>'}
 if(!CLOUD){botInit();simOn();setInterval(autoStep,2500)}
 var MQ=[],MQN=0;function logMod(k,id,why){MQ.unshift({id:++MQN,k:k,ref:id,why:why,t:Date.now(),st:"offen"})}
@@ -1287,7 +1292,7 @@ if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!window.Ca
 try{var CAP=window.Capacitor,CAPP=CAP&&CAP.Plugins&&CAP.Plugins.App;if(CAPP)CAPP.addListener("backButton",function(){var sh=document.getElementById("sheet"),co=document.getElementById("coach");if(co){coachEnd();return}if(sh&&!sh.hidden){sheet("");return}if(S.tab==="msg"&&S.chat){S.chat=null;render();return}if(S.tab!=="jobs"){S.tab="jobs";render();window.scrollTo(0,0);return}CAPP.exitApp()})}catch(e){}
 if(S.P)persistStore();
 try{setTimeout(liveStart,400);document.addEventListener("visibilitychange",function(){if(document.hidden)liveStop();else liveStart()});}catch(e){}
-try{if(navigator.onLine!==false)lmapLoad();window.addEventListener("online",function(){LMAP.dead=false;LMAP.err=0;lmapLoad();render()})}catch(e){}
+try{if(navigator.onLine!==false)lmapLoad();window.addEventListener("online",function(){LMAP.dead=false;LMAP.err=0;lmapLoad();softRender()})}catch(e){}
 if(CLOUD){cloudBoot()}else{render();
 if(!S.P)entry();else if(!S.bank)bankSheet(true);else if(!S.loc){S.lf={region:"",kreis:"",ort:""};locSheet(true)}}
 })();
