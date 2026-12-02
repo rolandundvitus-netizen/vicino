@@ -1,5 +1,5 @@
 /* Vicino Service Worker: macht die App offline nutzbar */
-const CACHE = "vicino-v6";
+const CACHE = "vicino-v7";
 const ASSETS = ["./", "index.html", "config.js", "manifest.webmanifest", "vendor/supabase.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/apple-touch-icon-152.png", "icons/apple-touch-icon-167.png",
   "rechtliches/impressum.html", "rechtliches/datenschutz.html", "rechtliches/nutzungsbedingungen.html", "rechtliches/konto-loeschen.html"];
@@ -24,7 +24,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (u.origin !== location.origin) return; // Server-Anfragen nie zwischenspeichern
-  if (r.mode === "navigate") { e.respondWith(netFirst(r, "index.html")); return; }
+  if (r.mode === "navigate") { const app = u.pathname.endsWith("/") || u.pathname.endsWith("/index.html"); e.respondWith(app ? netFirst(r, "index.html") : netFirst(r)); return; }
   if (u.pathname.endsWith("/config.js")) { e.respondWith(netFirst(r)); return; }
   e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => {
     if (res.ok) { const c = res.clone(); caches.open(CACHE).then(x => x.put(r, c)); }

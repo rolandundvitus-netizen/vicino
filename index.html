@@ -472,13 +472,13 @@ function obSheet(){
    '<label for="ob-mail">E-Mail-Adresse deiner Eltern</label><input id="ob-mail" type="email" autocomplete="off" placeholder="eltern@beispiel.de" value="'+esc(o.mail)+'"'+(o.sent?' disabled':'')+'>'+
    '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" id="ob-ok"'+(o.ok?' checked':'')+(o.sent?' disabled':'')+'><span>Meine Eltern wissen Bescheid und sind einverstanden.</span></label>'+
    (o.err?'<div class="err" role="alert">'+o.err+'</div>':'')+
-   (o.sent?'<div class="banner">Link gesendet an <b>'+esc(o.mail)+'</b>.</div>':'<button class="btn" data-ob2="1">Link an Eltern senden</button>')+
-   '<div style="height:8px"></div><button class="btn alt" data-obback="1">Zurück</button>');
+   (o.sent?(CFG.consentUrl?'<div class="banner">E-Mail gesendet an <b>'+esc(o.mail)+'</b>. Sobald deine Eltern zustimmen, geht es hier von selbst weiter. Sag ihnen Bescheid, dass sie in ihr Postfach schauen, auch in den Spam-Ordner.</div><p class="note" id="ob-cst" role="status">Wir warten auf die Antwort deiner Eltern …</p><button class="btn alt" data-obresend="1"'+(o.busy?' disabled':'')+'>'+(o.busy?'Wird gesendet …':'E-Mail noch einmal senden')+'</button>':'<div class="banner">Link gesendet an <b>'+esc(o.mail)+'</b>.</div>'):'<button class="btn" data-ob2="1"'+(o.busy?' disabled':'')+'>'+(o.busy?'E-Mail wird gesendet …':CFG.consentUrl?'E-Mail an meine Eltern senden':'Link an Eltern senden')+'</button>')+
+   '<div style="height:8px"></div><button class="btn alt" data-obback="1">'+(o.sent?'Andere E-Mail-Adresse':'Zurück')+'</button>');
  }
 }
 function readOb(){var g=function(i){var e=document.getElementById(i);return e?e.value:""};var o=S.ob;if(document.getElementById("ob-name")){o.name=g("ob-name");o.em=g("ob-em");o.pw=g("ob-pw");o.pw2=g("ob-pw2");o.ref=g("ob-ref");o.d=g("ob-d");o.m=g("ob-m");o.y=g("ob-y");var tb=document.getElementById("ob-tos");if(tb)o.tos=tb.checked}if(document.getElementById("ob-mail")&&!o.sent){o.mail=g("ob-mail");o.ok=document.getElementById("ob-ok").checked}}
 function finishProfile(consent){
- var o=S.ob;S.P={name:o.name.trim(),age:o.age,band:band(o.age),mail:consent?o.mail:"",id:true,em:o.em.trim(),h:hsh(o.em),used:!!regGet()[hsh(o.em)]};if(!S.P.used)regSet(S.P.h,{t:Date.now()});persistStore();S.ver=true;var rf=(o.ref||"").trim().toUpperCase();if(rf&&!S.P.used&&refValid(rf,S.P.h)){S.uf=(S.uf||0)-1;S.P.refd=rf;refAdd(rf);addNote("Willkommen! Dein erster Auftrag ist dank des Einladungscodes provisionsfrei.")}save();sheet("");render();var npw=o.pw;o.pw="";o.pw2="";lockNew(npw).then(function(){bioOffer(obAfter)})}
+ var o=S.ob;S.P={name:o.name.trim(),age:o.age,band:band(o.age),mail:consent?o.mail:"",id:true,em:o.em.trim(),h:hsh(o.em),used:!!regGet()[hsh(o.em)]};if(!S.P.used)regSet(S.P.h,{t:Date.now()});persistStore();S.ver=true;var rf=(o.ref||"").trim().toUpperCase();if(rf&&!S.P.used&&refValid(rf,S.P.h)){S.uf=(S.uf||0)-1;S.P.refd=rf;refAdd(rf);addNote("Willkommen! Dein erster Auftrag ist dank des Einladungscodes provisionsfrei.")}save();sheet("");render();var npw=o.pw;o.pw="";o.pw2="";obPend(false);if(npw)lockNew(npw).then(function(){bioOffer(obAfter)});else pwSetShow(function(){bioOffer(obAfter)},"Passwort festlegen","Lege ein Passwort fest. Damit öffnest du Vicino bei jedem Start.")}
 function obAfter(){if(!S.P.perm){S.pm={loc:null,notif:null};S.pmFirst=true;permSheet();return}if(!S.bank&&!FREE){bankSheet(true)}else if(!S.loc){S.lf={region:"",kreis:"",ort:""};locSheet(true)}}
 
 /* ---------- Konto ---------- */
@@ -724,7 +724,7 @@ function unreadN(){var n=0,u=S.unr||{};for(var k in u)n+=u[k];return n}
 function incoming(j,x){var m=S.msgs[j.id]||(S.msgs[j.id]=[]);m.push({o:1,t:x});if(S.tab==="msg"&&S.chat===j.id){render();return}S.unr=S.unr||{};S.unr[j.id]=(S.unr[j.id]||0)+1;var n=BOT(j);addNote("Neue Nachricht von "+n+": "+x.slice(0,60));toast("Neue Nachricht von "+n+": "+x.slice(0,50));var ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))render();try{if(S.P&&S.P.perm&&S.P.perm.notif&&window.Notification&&Notification.permission==="granted"&&document.hidden)notify("Vicino: "+n,x.slice(0,80))}catch(e){}}
 function actClick(k,v){var b=document.createElement("button");b.setAttribute("data-"+k,v);b.style.display="none";document.body.appendChild(b);b.click();b.remove()}
 function autoStep(){if(!autoOn())return;var now=Date.now(),ae=document.activeElement,sh=document.getElementById("sheet");
- if(!S.P&&S.ob&&S.ob.sent&&S.ob.step===2){if(!S.ob.at)S.ob.at=now;if(now-S.ob.at>3500)actClick("ob3","1");return}
+ if(!S.P&&!CFG.consentUrl&&S.ob&&S.ob.sent&&S.ob.step===2){if(!S.ob.at)S.ob.at=now;if(now-S.ob.at>3500)actClick("ob3","1");return}
  if(!S.P||document.getElementById("lock")||(sh&&!sh.hidden)||(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))return;
  for(var i=0;i<S.jobs.length;i++){var j=S.jobs[i];if(j.as!==j.st){j.as=j.st;j.at=now;continue}var w=now-j.at;
   if(j.own&&j.st==="open"){var ap=j.apps||[];if(ap.length<3&&w>4000*(ap.length+1)){if(addApp(j)){addNote(j.apps[j.apps.length-1].name+" möchte deinen Auftrag übernehmen: "+j.title);render()}return}if(ap.length&&now-ap[0].t>30000){var bi=0;ap.forEach(function(a,i){if(a.r>ap[bi].r)bi=i});pickApp(j,bi);addNote(ap[bi].name+" wurde automatisch gewählt: "+j.title);pushBot(j,botGreet(j));return}}
@@ -897,14 +897,14 @@ document.addEventListener("click",function(e){
   else{o.age=ageOf(yy,mm,dd);if(o.age<14)o.err="Vicino ist erst ab 14 Jahren möglich. Wenn du älter wirst, freuen wir uns auf dich. Deine Eltern können dir bis dahin gern zeigen, wie Nachbarschaftshilfe funktioniert."}
   if(o.err){obSheet();return}
   o.idok=false;if(band(o.age)==="adult"){o.consent=false;o.step=3}else o.step=2;obSheet();return}
- if(d.ob2){readOb();var o2=S.ob;o2.err="";if(!/^\S+@\S+\.\S+$/.test(o2.mail.trim()))o2.err="Bitte gib eine gültige E-Mail-Adresse deiner Eltern ein.";else if(!o2.ok)o2.err="Bitte bestätige, dass deine Eltern einverstanden sind.";else o2.sent=true;obSheet();return}
+ if(d.ob2){readOb();var o2=S.ob;o2.err="";if(!/^\S+@\S+\.\S+$/.test(o2.mail.trim()))o2.err="Bitte gib eine gültige E-Mail-Adresse deiner Eltern ein.";else if(!o2.ok)o2.err="Bitte bestätige, dass deine Eltern einverstanden sind.";else if(CFG.consentUrl){consentSend();return}else o2.sent=true;obSheet();return}
  if(d.ob3){S.ob.consent=true;S.ob.idok=false;S.ob.step=3;obSheet();return}
   if(d.idt){S.ob.idt=d.idt;obSheet();return}
   if(d.ob4){S.ob.idok=true;obSheet();return}
   if(d.ob5){S.ob.step=4;obSheet();return}
   if(d.ob6){finishProfile(S.ob.consent);return}
   if(d.obprev){var ob=S.ob;if(ob.step===4)ob.step=3;else{ob.idok=false;ob.step=ob.age>=18?1:2}obSheet();return}
- if(d.obback){readOb();S.ob.step=1;S.ob.sent=false;S.ob.err="";obSheet();return}
+ if(d.obback){readOb();S.ob.step=1;S.ob.sent=false;S.ob.cid=null;S.ob.err="";obPend(false);obSheet();return}
  if(d.newprofile){S.P=null;S.bank=null;S.loc=null;S.ob={step:1,name:"",d:"",m:"",y:"",mail:"",ok:false,sent:false,err:"",idt:"Personalausweis",idok:false,consent:false};S.tab="jobs";S.selJob=null;save();render();obSheet();return}
  if(d.bank){bankSheet(false);return}
  if(d.banksave){bankSave();return}
@@ -962,6 +962,21 @@ document.getElementById("who").addEventListener("click",function(){if(!S.P){entr
 var SWOK=false;
 function WIDE(){try{return window.matchMedia("(min-width: 1024px)").matches}catch(e){return false}}
 try{window.matchMedia("(min-width: 1024px)").addEventListener("change",function(){render()})}catch(e){}
+/* ================= E-Mail an die Eltern (Edge Function "eltern-zustimmung") ================= */
+var OBP="vicino-ob-v1";
+function obPend(on){try{if(on){var o=S.ob,c={step:o.step,name:o.name,em:o.em,d:o.d,m:o.m,y:o.y,age:o.age,mail:o.mail,ok:o.ok,sent:o.sent,cid:o.cid,chk:o.chk,tos:o.tos,ref:o.ref,idt:o.idt,consent:o.consent};localStorage.setItem(OBP,JSON.stringify(c))}else localStorage.removeItem(OBP)}catch(e){}}
+function consentApi(b){return fetch(CFG.consentUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){return{ok:false,error:"Der Server antwortet nicht."}})})}
+function consentSend(){var o=S.ob;if(o.busy)return;o.busy=true;o.err="";obSheet();
+ consentApi({action:"send",childName:o.name.trim(),childAge:o.age,parentEmail:o.mail.trim()}).then(function(d){o.busy=false;if(!d.ok){o.err=d.error||"Die E-Mail konnte nicht gesendet werden.";obSheet();return}o.sent=true;o.cid=d.id;o.chk=d.check;o.cst="";obPend(true);obSheet();toast("E-Mail an deine Eltern gesendet.")}).catch(function(){o.busy=false;o.err="Keine Verbindung. Bitte prüfe dein Internet.";obSheet()})}
+function consentPoll(){var o=S.ob;if(S.P||!CFG.consentUrl||!o||o.step!==2||!o.sent||!o.cid||o.polling||document.hidden)return;o.polling=true;
+ consentApi({action:"status",id:o.cid,check:o.chk}).then(function(d){o.polling=false;if(!d.ok||S.ob!==o)return;var vis=!!document.querySelector("#sheet [data-obresend]");
+  if(d.status==="zugestimmt"){o.consent=true;o.idok=false;o.step=3;obPend(true);obSheet();toast("Deine Eltern haben zugestimmt!")}
+  else if(d.status==="abgelehnt"){o.sent=false;o.cid=null;o.err="Deine Eltern haben nicht zugestimmt. Ohne ihre Zustimmung kannst du Vicino leider nicht nutzen.";obPend(false);if(vis)obSheet()}
+  else if(d.status==="abgelaufen"){o.sent=false;o.cid=null;o.err="Der Link in der E-Mail ist abgelaufen. Bitte sende eine neue E-Mail.";obPend(true);if(vis)obSheet()}
+  else{var st=document.getElementById("ob-cst");if(st)st.textContent="Noch keine Antwort. Wir schauen alle paar Sekunden nach."}}).catch(function(){o.polling=false})}
+setInterval(consentPoll,5000);document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(consentPoll,300)});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-obresend]");if(!b)return;e.stopImmediatePropagation();consentSend()},true);
+
 /* ================= Passwort, Face ID und Sperrbildschirm ================= */
 var LK={mode:"lock",next:null,err:"",fails:0,until:0,hid:0,busy:false,auto:false},BIOOK=null,LOCKK="vicino-lock-v1";
 try{if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(v){BIOOK=!!v}).catch(function(){BIOOK=false});else BIOOK=false}catch(e){BIOOK=false}
@@ -1280,7 +1295,7 @@ document.addEventListener("change",function(e){var t=e.target;if(t.id!=="bak-f"|
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)&&!window.Capacitor){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(){SWOK=true;if(S.P)render()}).catch(function(){})})}
 try{var CAP=window.Capacitor,CAPP=CAP&&CAP.Plugins&&CAP.Plugins.App;if(CAPP)CAPP.addListener("backButton",function(){var sh=document.getElementById("sheet"),co=document.getElementById("coach");if(co){coachEnd();return}if(sh&&!sh.hidden){sheet("");return}if(S.tab==="msg"&&S.chat){S.chat=null;render();return}if(S.tab!=="jobs"){S.tab="jobs";render();window.scrollTo(0,0);return}CAPP.exitApp()})}catch(e){}
 if(S.P)persistStore();
-if(CLOUD){cloudBoot()}else{var go0=function(){if(!S.P)entry();else if(!S.bank&&!FREE)bankSheet(true);else if(!S.loc){S.lf={region:"",kreis:"",ort:""};locSheet(true)}};if(S.P)gate(go0);render();if(!S.P)go0()}
+if(CLOUD){cloudBoot()}else{if(!S.P){try{var pob=JSON.parse(localStorage.getItem(OBP)||"null");if(pob&&pob.cid&&pob.age)Object.assign(S.ob,pob,{err:"",busy:false,polling:false})}catch(e){}}var go0=function(){if(!S.P){if(S.ob.cid)obSheet();else entry()}else if(!S.bank&&!FREE)bankSheet(true);else if(!S.loc){S.lf={region:"",kreis:"",ort:""};locSheet(true)}};if(S.P)gate(go0);render();if(!S.P)go0()}
 })();
 </script>
 
