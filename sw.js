@@ -1,5 +1,5 @@
 /* Vicino Service Worker: macht die App offline nutzbar */
-const CACHE = "vicino-v6";
+const CACHE = "vicino-v7";
 const ASSETS = ["./", "index.html", "config.js", "manifest.webmanifest",
   "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "apple-touch-icon-152.png", "apple-touch-icon-167.png",
   "impressum.html", "datenschutz.html", "nutzungsbedingungen.html", "konto-loeschen.html", "leaflet.js", "leaflet.css"];
